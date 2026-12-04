@@ -25,7 +25,7 @@ label{display:block;font-weight:700;margin:12px 0 6px}.input{width:100%;padding:
 .crossarm{position:absolute;left:50%;bottom:475px;transform:translateX(-50%);width:370px;height:26px;background:#344054;border-radius:5px}
 .sidebar{display:flex;flex-direction:column;gap:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.panel h3{margin:0 0 10px}.point-list{display:flex;flex-direction:column;gap:8px}
 .point-card{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 8px}.point-main{flex:1;min-width:0}.point-name-input{width:50%;min-width:0}.point-actions{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0}.point-card.active{border-color:var(--blue);background:#eff6ff}
-.item-list{max-height:none;overflow:visible}.item-group{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}.group-head{padding:10px 12px;font-weight:800}.group-head.ht{background:#fee2e2;color:#b91c1c;border-left:5px solid var(--ht)}.group-head.lt{background:#e0f2fe;color:#0369a1;border-left:5px solid var(--lt)}.group-head.tr{background:#fef9c3;color:#854d0e;border-left:5px solid var(--tr)}
+.item-list{max-height:none;overflow:visible}.item-group{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}.group-head{padding:10px 12px;font-weight:800}.group-head.ht{background:#fee2e2;color:#b91c1c;border-left:5px solid var(--ht)}.group-head.lt{background:#e0f2fe;color:#0369a1;border-left:5px solid var(--lt)}.group-head.tr{background:#fef9c3;color:#854d0e;border-left:5px solid var(--tr)}.group-head.other{background:#f3e8ff;color:#6b21a8;border-left:5px solid #9333ea}
 .item-labels{display:grid;grid-template-columns:105px minmax(180px,1fr) 90px 90px 105px 55px 180px 34px;gap:6px;padding:8px;background:#f8fafc;border-top:1px solid #edf1f5;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13px;color:#475569;align-items:center}.item-row{display:grid;grid-template-columns:105px minmax(180px,1fr) 90px 90px 105px 55px 180px 34px;gap:6px;padding:8px;border-top:1px solid #edf1f5;align-items:center}.item-row input{min-width:0;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px}.item-row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-row .qty{min-width:65px;-moz-appearance:textfield}.item-row .qty::-webkit-outer-spin-button,.item-row .qty::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.item-labels .build{color:#166534}.item-labels .remove{color:#b91c1c}.item-labels .reuse{color:#1d4ed8}
 .mini{font-size:12px;color:var(--muted)}.empty{padding:24px;text-align:center;color:var(--muted)}
 .modal{position:fixed;inset:0;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal.show{display:flex}.modal-box{width:min(1000px,96vw);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:18px}.modal-head{display:flex;align-items:center;justify-content:space-between}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}.tab{background:#eef2f7}.tab.active{background:var(--navy);color:#fff}
@@ -233,6 +233,8 @@ document.addEventListener("input",function(e){
 .equipment-history-item.dept-HT{border-left:5px solid #ef233c!important;background:linear-gradient(90deg,#fff1f2 0%,#fff 45%)!important}
 .equipment-history-item.dept-LT{border-left:5px solid #0284c7!important;background:linear-gradient(90deg,#eff6ff 0%,#fff 45%)!important}
 .equipment-history-item.dept-TR{border-left:5px solid #facc15!important;background:linear-gradient(90deg,#fefce8 0%,#fff 45%)!important}
+.equipment-history-item.dept-OTHER{border-left:5px solid #9333ea!important;background:linear-gradient(90deg,#f3e8ff 0%,#fff 45%)!important}
+.equipment-dept-badge.dept-OTHER{color:#6b21a8;background:#f3e8ff;border-color:#d8b4fe}
 .equipment-dept-badge.dept-HT{color:#b91c1c;background:#ffe4e6;border-color:#fecdd3}
 .equipment-dept-badge.dept-LT{color:#0369a1;background:#dbeafe;border-color:#bfdbfe}
 .equipment-dept-badge.dept-TR{color:#a16207;background:#fef9c3;border-color:#fde68a}
@@ -801,10 +803,10 @@ function renderItems(){
    return;
  }
  let groups={};
- p.items.forEach((x,i)=>{let key=x.sourceType==="set"?(x.dept+"|"+x.set+"|"+(x.setInstance||"")):(x.dept+"|direct");(groups[key]??=[]).push({x,i})});
+ p.items.forEach((x,i)=>{let key=x.sourceType==="set"?(x.dept+"|"+x.set+"|"+(x.setInstance||"")):(x.dept==="OTHER"?"OTHER|"+String(x.deptName||"อื่นๆ")+"|direct":(x.dept+"|direct"));(groups[key]??=[]).push({x,i})});
  let keys=Object.keys(groups);
  document.getElementById("items").innerHTML=keys.length?keys.map(k=>{
-   let arr=groups[k], first=arr[0].x, dept=first.dept||"HT", cls=dept.toLowerCase();
+   let arr=groups[k], first=arr[0].x, dept=first.dept||"HT", cls=dept==="OTHER"?"other":dept.toLowerCase(), deptLabel=dept==="OTHER"?String(first.deptName||"อื่นๆ"):dept;
    let isSetGroup=first.sourceType==="set";
    let setInstance=String(first.setInstance||"");
    let isCollapsed=isSetGroup&&collapsedSetGroups.has(setInstance);
@@ -821,7 +823,7 @@ function renderItems(){
    <input value="${esc(x.note)}" title="หมายเหตุ" onchange="editItem(${i},'note',this.value)">
    <button class="danger" onclick="removeItem(${i})">×</button></div>`).join("")}
    ${isSetGroup?`<div style="padding:8px 8px 10px"><button type="button" class="secondary" onclick="openAdditionalEquipment('${esc(setInstance)}','${esc(dept)}','${esc(first.set||"")}','${esc(first.setName||"")}')">＋ เพิ่มรายการ</button></div>`:""}`;
-   return `<div class="item-group"><div class="group-head ${cls}" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${dept==="HT"?"🔴":dept==="LT"?"🔵":"🟡"} ${title}</span>${isSetGroup?`<button type="button" class="secondary" style="margin-left:auto;padding:6px 12px" onclick="event.stopPropagation();toggleSetGroupVisibility('${esc(setInstance)}')">${isCollapsed?"แสดงรายการ":"ซ่อนรายการ"}</button>`:""}</div>${groupBody}</div>`;
+   return `<div class="item-group"><div class="group-head ${cls}" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${dept==="HT"?"🔴":dept==="LT"?"🔵":dept==="TR"?"🟡":"🟣"} ${dept==="OTHER"?esc(deptLabel)+" — ":""}${title}</span>${isSetGroup?`<button type="button" class="secondary" style="margin-left:auto;padding:6px 12px" onclick="event.stopPropagation();toggleSetGroupVisibility('${esc(setInstance)}')">${isCollapsed?"แสดงรายการ":"ซ่อนรายการ"}</button>`:""}</div>${groupBody}</div>`;
  }).join(""):`<div class="empty">ยังไม่มีรายการในจุดนี้</div>`;
 }
 function editItem(i,k,v){let x=job.points[currentPoint].items[i];const nextValue=["build","remove","reuse"].includes(k)?(Number(v)||0):v;if(x[k]===nextValue)return;recordUndoState();x[k]=["build","remove","reuse"].includes(k)?(Number(v)||0):v;saveJobDraft();updateLaborMeter()}
@@ -874,9 +876,15 @@ function toggleEquipmentRealPhotos(){
  updateEquipmentPhotoToggle();
 }
 function chooseDept(d){selectedDept=d;document.querySelectorAll(".dept").forEach(b=>b.classList.remove("active"));document.querySelector(".dept."+d.toLowerCase()).classList.add("active");renderEquipmentContent()}
+function toggleManualOtherDept(){
+ const dept=document.getElementById("mDept")?.value||"HT";
+ const wrap=document.getElementById("manualOtherDeptWrap");
+ if(wrap)wrap.style.display=dept==="OTHER"?"block":"none";
+ updateManualAddCount(dept);
+}
 function renderEquipmentContent(){
  const c=document.getElementById("equipmentContent");
- if(equipTab==="manual"){c.innerHTML=`<label>แผนก</label><select id="mDept" class="input"><option>HT</option><option>LT</option><option>TR</option></select><label>รหัสพัสดุ</label><input id="mCode" class="input"><label>ชื่ออุปกรณ์</label><input id="mName" class="input"><label>หน่วย</label><input id="mUnit" class="input" value="EA"><label>จำนวน</label><div class="manual-qty-grid">
+ if(equipTab==="manual"){c.innerHTML=`<label>แผนก</label><select id="mDept" class="input" onchange="toggleManualOtherDept()"><option value="HT">HT</option><option value="LT">LT</option><option value="TR">TR</option><option value="OTHER">อื่นๆ</option></select><div id="manualOtherDeptWrap" style="display:none"><label>ชื่อแผนกอื่นๆ</label><input id="mOtherDeptName" class="input" value="อื่นๆ" maxlength="40" placeholder="ระบุชื่อแผนก" oninput="updateManualAddCount('OTHER')"><div class="mini" style="color:#7e22ce;margin-top:4px">🟣 แผนกนี้จะแสดงเป็นสีม่วง</div></div><label>รหัสพัสดุ</label><input id="mCode" class="input"><label>ชื่ออุปกรณ์</label><input id="mName" class="input"><label>หน่วย</label><input id="mUnit" class="input" value="EA"><label>จำนวน</label><div class="manual-qty-grid">
    <input id="mBuild" class="add-qty-input add-build-input" type="text" inputmode="decimal" autocomplete="off" placeholder="ก่อสร้าง" title="ก่อสร้าง">
    <input id="mRemove" class="add-qty-input add-remove-input" type="text" inputmode="decimal" autocomplete="off" placeholder="รื้อถอน" title="รื้อถอน">
    <input id="mReuse" class="add-qty-input add-reuse-input" type="text" inputmode="decimal" autocomplete="off" placeholder="นำกลับมาใช้" title="นำกลับมาใช้">
@@ -938,8 +946,9 @@ function renderEquipmentHistory(){
   box.innerHTML=history.map((h,idx)=>{
     const kind=h.kind==="set"?"🧰 ชุดอุปกรณ์":h.kind==="manual"?"✏️ เพิ่มเอง":"📦 อุปกรณ์รายชิ้น";
     const dept=String(h.dept||"").toUpperCase();
-    const deptLabel=dept&&["HT","LT","TR"].includes(dept)?`<span class="equipment-dept-badge dept-${dept}">${dept}</span>`:"";
-    const deptClass=dept&&["HT","LT","TR"].includes(dept)?` dept-${dept}`:"";
+    const isOther=dept==="OTHER";
+    const deptLabel=dept&&["HT","LT","TR"].includes(dept)?`<span class="equipment-dept-badge dept-${dept}">${dept}</span>`:isOther?`<span class="equipment-dept-badge dept-OTHER">🟣 ${esc(h.deptName||"อื่นๆ")}</span>`:"";
+    const deptClass=dept&&["HT","LT","TR"].includes(dept)?` dept-${dept}`:isOther?" dept-OTHER":"";
     if(h.kind==="set")return `<div class="equipment-history-item${deptClass}">
       <div class="equipment-history-kind">${kind} · ล่าสุด${idx===0?"":" #"+(idx+1)} ${deptLabel}</div>
       <div class="equipment-history-name">${esc(h.name||h.setName||"ชุดอุปกรณ์")}</div>
@@ -1262,6 +1271,7 @@ function addSet(code){
 
 function addManual(){
  let d=document.getElementById("mDept").value;
+ const deptName=d==="OTHER"?(document.getElementById("mOtherDeptName")?.value.trim()||"อื่นๆ"):"";
  let c=document.getElementById("mCode").value.trim();
  let n=document.getElementById("mName").value.trim();
  if(!c||!n)return alert("กรุณาใส่รหัสและชื่ออุปกรณ์");
@@ -1270,10 +1280,10 @@ function addManual(){
  const reuse=Number(document.getElementById("mReuse")?.value)||0;
  const labor=findMaterialLabor(c,d);
  recordUndoState();
- job.points[currentPoint].items.push({dept:d,code:c,name:n,unit:document.getElementById("mUnit").value||"EA",note:"",build,remove,reuse,laborBuild:labor.build,laborRemove:labor.remove,laborReuse:labor.reuse,sourceType:"manual"});
+ job.points[currentPoint].items.push({dept:d,deptName,code:c,name:n,unit:document.getElementById("mUnit").value||"EA",note:"",build,remove,reuse,laborBuild:labor.build,laborRemove:labor.remove,laborReuse:labor.reuse,sourceType:"manual"});
  newJobPendingSave=false;
  saveJobDraft();
- rememberEquipmentAdd({kind:"manual",name:n,code:c,build,remove,reuse,dept:d});
+ rememberEquipmentAdd({kind:"manual",name:n,code:c,build,remove,reuse,dept:d,deptName});
  renderJob();
  updateManualAddCount(d);
 }
@@ -1722,54 +1732,68 @@ function fmt3(v){
 function showSummary(){
  let map=new Map();
  job.points.forEach(p=>(p.items||[]).forEach(x=>{
-   const key=String(x.code||"").trim();
-   if(!key)return;
-   if(!map.has(key))map.set(key,{...x,build:0,remove:0,reuse:0});
+   const code=String(x.code||"").trim();
+   if(!code)return;
+   // แยกยอดแผนก OTHER ตามชื่อแผนก เพื่อไม่ให้ถูกรวมกับแผนกหลักหรือ OTHER ชื่ออื่น
+   const dept=String(x.dept||"").trim().toUpperCase();
+   const deptName=dept==="OTHER"?(String(x.deptName||"อื่นๆ").trim()||"อื่นๆ"):"";
+   const key=dept==="OTHER"?`OTHER|${deptName}|${code}`:code;
+   if(!map.has(key))map.set(key,{...x,dept,deptName,build:0,remove:0,reuse:0});
    let a=map.get(key);
    a.build+=Number(x.build)||0;
    a.remove+=Number(x.remove)||0;
    a.reuse+=Number(x.reuse)||0;
+   if(!a.name&&x.name)a.name=x.name;
+   if(!a.unit&&x.unit)a.unit=x.unit;
+   if(!a.note&&x.note)a.note=x.note;
  }));
  let rows=[...map.values()];
  let body=rows.length
-  ? `<table><tr><th>ลำดับที่</th><th>รหัสพัสดุ</th><th>ชื่อรายการ</th><th>ก่อสร้าง</th><th>รื้อถอน</th><th>นำกลับมาใช้</th><th>หน่วย</th><th>หมายเหตุ</th></tr>${rows.map((x,i)=>{
+  ? `<table><tr><th>ลำดับที่</th><th>แผนก</th><th>รหัสพัสดุ</th><th>ชื่อรายการ</th><th>ก่อสร้าง</th><th>รื้อถอน</th><th>นำกลับมาใช้</th><th>หน่วย</th><th>หมายเหตุ</th></tr>${rows.map((x,i)=>{
     const photo=getRealPhotoForItem(x);
     const photoHtml=showRealPhotosState
       ? (photo
         ? `<img class="real-photo-inline" src="${esc(realPhotoUrl(photo))}" alt="${esc(x.name||x.code)}" title="คลิกเพื่อเปิดภาพ" onclick="window.open(this.src,'_blank')" onerror="this.style.display='none'">`
         : `<span class="real-photo-missing">ไม่มีภาพ</span>`)
       : "";
-    return `<tr><td>${i+1}</td><td><b>${esc(x.code)}</b>${photoHtml}</td><td>${esc(x.name)}</td><td>${fmt3(x.build)}</td><td>${fmt3(x.remove)}</td><td>${fmt3(x.reuse)}</td><td>${esc(x.unit)}</td><td>${esc(x.note)}</td></tr>`;
+    const deptLabel=x.dept==="OTHER"?`<span style="color:#6b21a8;font-weight:800">🟣 ${esc(x.deptName||"อื่นๆ")}</span>`:esc(x.dept||"");
+    return `<tr><td>${i+1}</td><td>${deptLabel}</td><td><b>${esc(x.code)}</b>${photoHtml}</td><td>${esc(x.name)}</td><td>${fmt3(x.build)}</td><td>${fmt3(x.remove)}</td><td>${fmt3(x.reuse)}</td><td>${esc(x.unit)}</td><td>${esc(x.note)}</td></tr>`;
   }).join("")}</table>`
   : "<div class='empty'>ยังไม่มีรายการ</div>";
  document.getElementById("summaryBody").innerHTML=body;
  showPage("summary");
 }
-
 function showDeptSummary(){
   const dep={
     HT:"HT — แรงสูง",
     LT:"LT — แรงต่ำ",
     TR:"TR — หม้อแปลง"
   };
-
+  const colors={HT:"#b91c1c",LT:"#0369a1",TR:"#854d0e"};
+  const emojis={HT:"🔴",LT:"🔵",TR:"🟡"};
   const deptMaps={HT:new Map(),LT:new Map(),TR:new Map()};
+  const otherDeptMaps=new Map();
 
   (job?.points||[]).forEach(p=>(p.items||[]).forEach(x=>{
     const d=String(x.dept||"").trim().toUpperCase();
     const code=String(x.code||"").trim();
-    if(!deptMaps[d]||!code)return;
+    if(!code)return;
 
-    if(!deptMaps[d].has(code)){
-      deptMaps[d].set(code,{
-        ...x,
-        build:0,
-        remove:0,
-        reuse:0
-      });
+    let targetMap;
+    if(["HT","LT","TR"].includes(d)){
+      targetMap=deptMaps[d];
+    }else if(d==="OTHER"){
+      const otherName=String(x.deptName||"อื่นๆ").trim()||"อื่นๆ";
+      if(!otherDeptMaps.has(otherName))otherDeptMaps.set(otherName,new Map());
+      targetMap=otherDeptMaps.get(otherName);
+    }else{
+      return;
     }
 
-    const a=deptMaps[d].get(code);
+    if(!targetMap.has(code)){
+      targetMap.set(code,{...x,build:0,remove:0,reuse:0});
+    }
+    const a=targetMap.get(code);
     a.build+=Number(x.build)||0;
     a.remove+=Number(x.remove)||0;
     a.reuse+=Number(x.reuse)||0;
@@ -1778,18 +1802,13 @@ function showDeptSummary(){
     if(!a.note&&x.note)a.note=x.note;
   }));
 
-  const html=["HT","LT","TR"].map(d=>{
-    const rows=[...deptMaps[d].values()];
-
+  const renderSection=(title,rows,color,emoji)=>{
+    const heading=`<h3 style="margin:0 0 10px;color:${color}">${emoji} ${esc(title)} — ${esc(job?.name||"งาน")}</h3>`;
     if(!rows.length){
-      return `<div style="margin-bottom:22px">
-        <h3 style="margin:0 0 10px;color:${d==="HT"?"#b91c1c":d==="LT"?"#0369a1":"#854d0e"}">${d==="HT"?"🔴":d==="LT"?"🔵":"🟡"} ${dep[d]} — ${esc(job?.name||"งาน")}</h3>
-        <div class="empty">ยังไม่มีรายการ</div>
-      </div>`;
+      return `<div style="margin-bottom:22px">${heading}<div class="empty">ยังไม่มีรายการ</div></div>`;
     }
-
     return `<div style="margin-bottom:22px">
-      <h3 style="margin:0 0 10px;color:${d==="HT"?"#b91c1c":d==="LT"?"#0369a1":"#854d0e"}">${d==="HT"?"🔴":d==="LT"?"🔵":"🟡"} ${dep[d]} — ${esc(job?.name||"งาน")}</h3>
+      ${heading}
       <table>
         <tr><th>ลำดับที่</th><th>รหัสพัสดุ</th><th>ชื่อรายการ</th><th>ก่อสร้าง</th><th>รื้อถอน</th><th>นำกลับมาใช้</th><th>หน่วย</th><th>หมายเหตุ</th></tr>
         ${rows.map((x,i)=>`<tr>
@@ -1804,15 +1823,28 @@ function showDeptSummary(){
         </tr>`).join("")}
       </table>
     </div>`;
+  };
+
+  let sections=["HT","LT","TR"].map(d=>{
+    const rows=[...deptMaps[d].values()];
+    return rows.length?renderSection(dep[d],rows,colors[d],emojis[d]):"";
   }).join("");
 
-  document.getElementById("deptSummaryBody").innerHTML=html;
+  for(const [otherName,map] of otherDeptMaps.entries()){
+    const rows=[...map.values()];
+    if(rows.length)sections+=renderSection(otherName,rows,"#6b21a8","🟣");
+  }
+
+  if(!sections){
+    sections="<div class='empty'>ยังไม่มีรายการอุปกรณ์</div>";
+  }
+
+  document.getElementById("deptSummaryBody").innerHTML=sections;
   showPage("deptSummary");
   if(typeof updateBackgroundForPage==="function"){
     requestAnimationFrame(()=>updateBackgroundForPage("deptSummary"));
   }
 }
-
 function toggleRealPhotos(){
  showRealPhotosState=!showRealPhotosState;
  const btn=document.getElementById("realPhotoToggleBtn");
